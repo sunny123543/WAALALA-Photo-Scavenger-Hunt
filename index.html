@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Photo Hunt">
+<meta name="theme-color" content="#7a2040">
+<title>Photo Scavenger Hunt 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#fdfaf8;font-family:'Jost',sans-serif;min-height:100vh;padding:16px 14px 48px;background-image:radial-gradient(ellipse 60% 40% at 15% 0%,rgba(232,134,154,0.18) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 90% 100%,rgba(181,147,74,0.1) 0%,transparent 60%)}
+.page{max-width:430px;margin:0 auto}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes slideUp{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes popIn{0%{transform:scale(0.88);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes petalFall{0%{transform:translateY(-60px) rotate(0deg);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(108vh) rotate(360deg);opacity:0}}
+@keyframes trophyAnim{0%{transform:translate(-50%,-50%) scale(0);opacity:0}25%{transform:translate(-50%,-50%) scale(1.3);opacity:1}45%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0}}
+
+/* HERO */
+.hero{text-align:center;padding:28px 0 20px}
+.hero-petals{font-size:22px;margin-bottom:10px;animation:float 3s ease-in-out infinite;display:flex;justify-content:center;gap:6px}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:700;color:#7a2040;line-height:1;letter-spacing:-1px}
+.hero h1 span{color:#e8869a;font-style:italic}
+.hero-sub{margin-top:8px;font-size:11px;letter-spacing:3.5px;text-transform:uppercase;color:#b8934a;font-weight:500}
+.hero-badge{display:inline-block;margin-top:12px;padding:5px 18px;background:#7a2040;color:white;border-radius:20px;font-size:12px;letter-spacing:1px}
+
+/* CARDS */
+.card{background:white;border-radius:16px;padding:14px 18px;margin-bottom:12px;border:1.5px solid #f5d0da;box-shadow:0 2px 12px rgba(232,134,154,0.08)}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.progress-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e8869a;font-weight:600}
+.saving{font-size:10px;color:#6e9e8a;letter-spacing:1px;animation:pulse 0.8s ease infinite}
+.progress-bars{display:flex;gap:10px}
+.progress-section{flex:1;text-align:center}
+.progress-num{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:#7a2040;transition:color 0.3s}
+.progress-num.done{color:#6e9e8a}
+.progress-name{font-size:10px;color:#aaa;margin-top:2px}
+.progress-track{height:4px;background:#f0e8ec;border-radius:10px;margin-top:5px;overflow:hidden}
+.progress-fill{height:100%;border-radius:10px;background:linear-gradient(to right,#e8869a,#7a2040);transition:width 0.5s cubic-bezier(.4,0,.2,1)}
+.progress-fill.done{background:#6e9e8a}
+
+/* INTRO */
+.intro-rule{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#b8934a;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.intro-rule::after{content:'';flex:1;height:1px;background:linear-gradient(to right,#f5d0da,transparent)}
+.intro-text{font-size:13px;color:#231520;line-height:1.8;margin-bottom:12px}
+.intro-box{padding:12px 14px;background:#fdf0f3;border-radius:12px;font-size:13px;color:#7a2040;line-height:2}
+
+/* LOCATION CARDS */
+.loc-card{background:white;border-radius:20px;margin-bottom:14px;border:1.5px solid #f5d0da;overflow:hidden;box-shadow:0 3px 16px rgba(232,134,154,0.08);animation:slideUp 0.4s ease both;transition:border-color 0.3s,box-shadow 0.3s}
+.loc-card.full{border-color:rgba(110,158,138,0.5);box-shadow:0 3px 16px rgba(110,158,138,0.12)}
+.loc-header{padding:14px 18px 12px;display:flex;align-items:center;gap:12px;border-bottom:1.5px solid #f0e8ec;background:white;transition:background 0.3s}
+.loc-card.full .loc-header{background:linear-gradient(135deg,#f6faf8,#eef6f2)}
+.loc-accent{width:3px;height:40px;border-radius:4px;flex-shrink:0}
+.loc-info{flex:1}
+.loc-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:#231520}
+.loc-note{font-size:11.5px;color:#aaa;margin-top:2px;font-style:italic}
+.loc-count{border-radius:20px;padding:4px 11px;font-size:11px;font-weight:600;background:#fdf0f3;color:#7a2040;transition:all 0.3s;white-space:nowrap}
+.loc-card.full .loc-count{background:#6e9e8a;color:white}
+.tasks-grid{padding:10px 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* TASK BUTTONS */
+.task-btn{background:#fdf0f3;border-radius:12px;padding:11px 12px;display:flex;align-items:flex-start;gap:8px;border:1.5px solid transparent;text-align:left;width:100%;cursor:pointer;transition:all 0.2s}
+.task-btn.done{background:linear-gradient(135deg,#f0f8f4,#e6f3ed);border-color:rgba(110,158,138,0.4)}
+.task-btn:active{transform:scale(0.95)}
+.check-circle{width:20px;height:20px;min-width:20px;border-radius:50%;margin-top:1px;border:1.5px solid #f5d0da;background:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:white;transition:all 0.22s}
+.task-btn.done .check-circle{background:#6e9e8a;border-color:#6e9e8a}
+.task-icon{font-size:18px;flex-shrink:0;line-height:1.2}
+.task-text{font-size:12.5px;line-height:1.35;color:#231520;transition:color 0.2s;text-align:left}
+.task-btn.done .task-text{color:#6e9e8a}
+
+/* DARK SECTIONS */
+.dark-section{border-radius:20px;padding:18px 20px;margin-bottom:14px;position:relative;overflow:hidden;animation:slideUp 0.4s 0.2s ease both}
+.deco{position:absolute;right:16px;top:10px;font-size:56px;opacity:0.07;color:white;transform:rotate(15deg);pointer-events:none}
+.dark-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dark-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#f5d0da;font-weight:600}
+.dark-badge{border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;color:white;background:rgba(255,255,255,0.15);transition:background 0.3s;white-space:nowrap}
+.dark-badge.done{background:rgba(110,158,138,0.5)}
+.dark-hint{font-size:11px;color:rgba(255,255,255,0.45);margin-bottom:10px}
+.dark-tasks{display:flex;flex-direction:column;gap:8px}
+
+/* DARK BUTTONS */
+.dark-btn{border-radius:10px;padding:10px 13px;display:flex;align-items:center;gap:10px;cursor:pointer;border:1px solid rgba(255,255,255,0.1);text-align:left;width:100%;background:rgba(255,255,255,0.08);transition:all 0.2s}
+.dark-btn:active{transform:scale(0.96)}
+.dark-btn.done{background:rgba(255,255,255,0.2);border-color:rgba(255,255,255,0.4)}
+.dark-btn.disabled{opacity:0.35;cursor:not-allowed}
+.dark-btn.purple.done{background:rgba(200,160,255,0.2);border-color:rgba(200,160,255,0.5)}
+.dark-check{width:20px;height:20px;min-width:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);background:transparent;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:white;transition:all 0.2s}
+.dark-btn.done .dark-check{background:rgba(255,255,255,0.3);border-color:rgba(255,255,255,0.8)}
+.dark-btn.purple.done .dark-check{background:rgba(200,160,255,0.4);border-color:rgba(200,160,255,0.9)}
+.dark-icon{font-size:18px;flex-shrink:0}
+.dark-text{font-size:12.5px;flex:1;line-height:1.3;color:rgba(255,255,255,0.75);transition:all 0.2s;text-align:left}
+.dark-btn.done .dark-text{color:rgba(255,255,255,0.95);text-decoration:line-through}
+
+/* COMPLETION */
+.completion-card{background:linear-gradient(135deg,#f0f8f5,#e6f3ed);border:1.5px solid rgba(110,158,138,0.5);border-radius:16px;padding:24px;text-align:center;margin-bottom:14px;animation:popIn 0.4s ease}
+.completion-title{font-family:'Cormorant Garamond',serif;font-size:26px;color:#7a2040;margin-bottom:12px}
+.completion-text{font-size:13px;color:#6e9e8a;line-height:2}
+
+/* MASTER */
+.master-btn{width:100%;padding:16px 20px;border-radius:16px;margin-bottom:14px;background:linear-gradient(135deg,#4a2080,#2d1050);border:none;cursor:pointer;color:white;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(74,32,128,0.35);text-align:left}
+.master-btn:active{transform:scale(0.98)}
+.master-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700}
+.master-sub{font-size:11px;opacity:0.65;margin-top:2px}
+.master-complete-box{margin-top:14px;padding:14px 16px;background:rgba(255,255,255,0.08);border-radius:12px;border:1px solid rgba(200,160,255,0.3);animation:popIn 0.4s ease}
+.master-complete-title{font-size:15px;margin-bottom:8px;color:white}
+.master-complete-text{font-size:12.5px;color:rgba(255,255,255,0.8);line-height:1.9}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);padding:24px}
+.modal-box{background:white;border-radius:20px;padding:24px;width:100%;max-width:340px;text-align:center;animation:popIn 0.3s ease}
+.modal-emoji{font-size:36px;margin-bottom:12px}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:#7a2040;margin-bottom:8px}
+.modal-text{font-size:13px;color:#666;line-height:1.8;margin-bottom:20px}
+.modal-link{display:block;padding:12px;border-radius:12px;margin-bottom:10px;background:linear-gradient(135deg,#7a2040,#e8869a);color:white;font-size:14px;font-weight:600;text-decoration:none}
+.modal-confirm{width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,#f0f8f4,#e6f3ed);border:1.5px solid rgba(110,158,138,0.4);color:#6e9e8a;font-size:14px;font-weight:600;cursor:pointer;font-family:'Jost',sans-serif}
+.modal-cancel{margin-top:10px;background:none;border:none;font-size:13px;color:#aaa;cursor:pointer;width:100%;font-family:'Jost',sans-serif;padding:6px}
+
+/* PETALS & TROPHY */
+.petal{position:absolute;top:-60px;pointer-events:none}
+.trophy-el{position:absolute;top:50%;left:50%;font-size:120px;line-height:1;filter:drop-shadow(0 0 40px rgba(200,160,255,0.9));animation:trophyAnim 2.8s ease forwards;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-petals">🌸 🌸 🌸</div>
+    <h1>Photo<br><span>Scavenger Hunt</span></h1>
+    <div class="hero-sub">Waalala 賞櫻鴨仔團</div>
+    <div class="hero-badge">Spring 2026</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="card">
+    <div class="progress-header">
+      <span class="progress-label">完成進度</span>
+      <span class="saving" id="savingEl" style="display:none">✓ 已儲存</span>
+    </div>
+    <div class="progress-bars">
+      <div class="progress-section">
+        <div class="progress-num" id="pC">0/4</div>
+        <div class="progress-name">Centennial</div>
+        <div class="progress-track"><div class="progress-fill" id="fC" style="width:0%"></div></div>
+      </div>
+      <div class="progress-section">
+        <div class="progress-num" id="pK">0/4</div>
+        <div class="progress-name">Kariya</div>
+        <div class="progress-track"><div class="progress-fill" id="fK" style="width:0%"></div></div>
+      </div>
+      <div class="progress-section">
+        <div class="progress-num" id="pS">0/2</div>
+        <div class="progress-name">Snap Shot</div>
+        <div class="progress-track"><div class="progress-fill" id="fS" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card">
+    <div class="intro-rule">遊戲規則</div>
+    <div class="intro-text">完成 Centennial Park 同 Kariya Park 嘅任務，再喺 Snap Shot 揀2個完成，就可以攞獎品！</div>
+    <div class="intro-box">
+      影得靚唔靚唔重要 🙂‍↕️<br>
+      最緊要希望大家享受攝影嘅樂趣同賞櫻嘅過程 🌸<br>
+      所以大家放膽影！📸<br>
+      <strong>Have Fun!!!</strong>
+    </div>
+  </div>
+
+  <!-- CENTENNIAL -->
+  <div class="loc-card" id="cardC" style="animation-delay:0.1s">
+    <div class="loc-header">
+      <div class="loc-accent" style="background:linear-gradient(to bottom,#e8869a,#e8869a66)"></div>
+      <div class="loc-info">
+        <div class="loc-title">🌸 Centennial Park</div>
+        <div class="loc-note">第一站 · 45–60 分鐘</div>
+      </div>
+      <div class="loc-count" id="ccC">0/4</div>
+    </div>
+    <div class="tasks-grid" id="gridC"></div>
+  </div>
+
+  <!-- KARIYA -->
+  <div class="loc-card" id="cardK" style="animation-delay:0.15s">
+    <div class="loc-header">
+      <div class="loc-accent" style="background:linear-gradient(to bottom,#7a2040,#7a204066)"></div>
+      <div class="loc-info">
+        <div class="loc-title">🏯 Kariya Park</div>
+        <div class="loc-note">第二站 · 45–60 分鐘</div>
+      </div>
+      <div class="loc-count" id="ccK">0/4</div>
+    </div>
+    <div class="tasks-grid" id="gridK"></div>
+  </div>
+
+  <!-- SNAP SHOT -->
+  <div class="dark-section" style="background:linear-gradient(135deg,#7a2040,#5c1830);box-shadow:0 6px 24px rgba(122,32,64,0.2)">
+    <div class="deco">✦</div>
+    <div class="dark-header">
+      <div class="dark-label">✦ Snap Shot · 隨時隨地</div>
+      <div class="dark-badge" id="snapBadge">0/2 完成</div>
+    </div>
+    <div class="dark-hint">以下5個任務，完成任意2個即可</div>
+    <div class="dark-tasks" id="gridW"></div>
+  </div>
+
+  <!-- COMPLETION -->
+  <div class="completion-card" id="completionCard" style="display:none">
+    <div style="font-size:36px;margin-bottom:8px">🎉</div>
+    <div class="completion-title">Photo Hunt 完成！</div>
+    <div class="completion-text">
+      恭喜完成今日賞櫻攝影挑戰 🌸<br>
+      記得去搵Sunny☀️攞你嘅獎品！<br><br>
+      希望大家享受攝影嘅過程同埋玩得開心！！！
+    </div>
+  </div>
+
+  <!-- MASTER BUTTON -->
+  <button class="master-btn" id="masterBtn" style="display:none" onclick="openMaster()">
+    <span style="font-size:24px">⚡</span>
+    <div>
+      <div class="master-title">額外挑戰</div>
+      <div class="master-sub">給想挑戰自己的人 · 4個進階任務</div>
+    </div>
+    <span style="font-size:20px;opacity:0.7;margin-left:auto">›</span>
+  </button>
+
+  <!-- MASTER SECTION -->
+  <div class="dark-section" id="masterSection" style="background:linear-gradient(135deg,#4a2080,#2d1050);box-shadow:0 6px 24px rgba(74,32,128,0.35);display:none">
+    <div class="deco">⚡</div>
+    <div class="dark-header">
+      <div class="dark-label" style="color:rgba(200,160,255,0.9)">⚡ 額外挑戰</div>
+      <div class="dark-badge" id="masterBadge">0/4</div>
+    </div>
+    <div class="dark-hint">為攝影愛好者而設 · 挑戰你的技術</div>
+    <div class="dark-tasks" id="gridM"></div>
+    <div class="master-complete-box" id="masterCompleteBox" style="display:none">
+      <div class="master-complete-title">🏅 所有挑戰完成！</div>
+      <div class="master-complete-text">
+        恭喜你完成今日所有挑戰 🎉<br>
+        攝影冇終點——試吓唔同風格同角度，<br>
+        你會發現更多日常睇唔到嘅小細節、小樂趣 📸<br>
+        感謝你今日嘅參與，下次繼續探索攝影嘅樂趣 🙂‍↕️
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal" style="display:none" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-emoji">📸</div>
+    <div class="modal-title">上傳相片先！</div>
+    <div class="modal-text">請先將相片上傳到共享相簿，<br>上傳完成後返嚟按「完成」✅</div>
+    <a class="modal-link" href="https://photos.app.goo.gl/56E3KSEuFJ8BXWXRA" target="_blank">📂 開啟 Google Photos 相簿</a>
+    <button class="modal-confirm" onclick="confirmTask()">✓ 我已上傳，完成任務</button>
+    <button class="modal-cancel" onclick="closeModal()">取消</button>
+  </div>
+</div>
+
+<!-- TROPHY -->
+<div style="position:fixed;inset:0;pointer-events:none;z-index:1000;display:none" id="trophyOverlay">
+  <div class="trophy-el">🏆</div>
+</div>
+
+<!-- PETALS -->
+<div style="position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden;display:none" id="petalsOverlay"></div>
+
+<script>
+const STORAGE_KEY = 'sakura_hunt_v7';
+const WILDCARD_REQUIRED = 2;
+
+const centennial = [
+  {id:'c1',icon:'⭕',text:'找一個圓形的物體或形狀'},
+  {id:'c2',icon:'🌸',text:'仰望影滿樹的櫻花'},
+  {id:'c3',icon:'🌸',text:'櫻花的近距離特寫'},
+  {id:'c4',icon:'🚶',text:'影有人在櫻花樹下散步的街景'},
+];
+const kariya = [
+  {id:'k1',icon:'🏯',text:'日式涼亭配櫻花背景'},
+  {id:'k2',icon:'🔔',text:'青銅鐘的特寫照'},
+  {id:'k3',icon:'🗿',text:'影庭園內的石雕'},
+  {id:'k4',icon:'🎨',text:'影一件紅色、藍色或黃色的東西'},
+];
+const wildcards = [
+  {id:'w1',icon:'🎯',text:'主體放正中間'},
+  {id:'w2',icon:'📐',text:'找一個左右或上下對稱的畫面'},
+  {id:'w3',icon:'🖼️',text:'用身邊的東西做畫框（門、窗、樹枝⋯）'},
+  {id:'w4',icon:'🔁',text:'找一個重複的圖案或紋路'},
+  {id:'w5',icon:'🏆',text:'影一張你自豪的作品'},
+];
+const master = [
+  {id:'m1',icon:'🔍',text:"Something that doesn't belong（唔屬於嗰度嘅嘢）"},
+  {id:'m2',icon:'⏳',text:'Showing passage of time（表現時間流逝）'},
+  {id:'m3',icon:'📏',text:'以斜線構圖影櫻花'},
+  {id:'m4',icon:'🔺',text:'以三角構圖影'},
+];
+const petalData = Array.from({length:30}).map((_,i)=>({
+  left:(i*3.7+5)%100, size:14+(i%6)*2,
+  duration:3+(i%4)*0.5, delay:(i*0.2)%2,
+  emoji:['🌸','🌸','🌸','🌷','🌸'][i%5]
+}));
+
+let done = {};
+let pendingId = null;
+let petalsFired = false;
+let trophyFired = false;
+
+// Load saved state
+try { const s = sessionStorage.getItem(STORAGE_KEY); if(s) done = JSON.parse(s); } catch(e){}
+
+// Pre-mark animations as fired if already complete, so they don't replay on load
+const _mDone = master.filter(m=>done[m.id]).length;
+const _cDone = centennial.filter(t=>done[t.id]).length;
+const _kDone = kariya.filter(t=>done[t.id]).length;
+const _wDone = wildcards.filter(w=>done[w.id]).length;
+if (_mDone === master.length) trophyFired = true;
+if (_cDone === centennial.length && _kDone === kariya.length && _wDone >= WILDCARD_REQUIRED) petalsFired = true;
+
+function save() {
+  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(done)); } catch(e){}
+  const el = document.getElementById('savingEl');
+  el.style.display = 'inline';
+  setTimeout(()=>el.style.display='none', 800);
+}
+
+function makeBtn(task, dark, purple) {
+  const btn = document.createElement('button');
+  btn.className = dark ? ('dark-btn'+(purple?' purple':'')) : 'task-btn';
+  btn.dataset.id = task.id;
+  if (done[task.id]) btn.classList.add('done');
+
+  const check = document.createElement('div');
+  check.className = dark ? 'dark-check' : 'check-circle';
+  check.textContent = done[task.id] ? '✓' : '';
+
+  const icon = document.createElement('span');
+  icon.className = dark ? 'dark-icon' : 'task-icon';
+  icon.textContent = task.icon;
+
+  const text = document.createElement('span');
+  text.className = dark ? 'dark-text' : 'task-text';
+  text.textContent = task.text;
+
+  btn.appendChild(check);
+  btn.appendChild(icon);
+  btn.appendChild(text);
+
+  btn.addEventListener('click', () => {
+    if (done[task.id]) {
+      done[task.id] = false;
+      btn.classList.remove('done');
+      check.textContent = '';
+      save();
+      updateAll();
+    } else {
+      pendingId = task.id;
+      document.getElementById('uploadModal').style.display = 'flex';
+    }
+  });
+  return btn;
+}
+
+function confirmTask() {
+  if (!pendingId) return;
+  const id = pendingId;
+  if (wildcards.some(w=>w.id===id)) {
+    const wDone = wildcards.filter(w=>done[w.id]).length;
+    if (wDone >= WILDCARD_REQUIRED) { closeModal(); return; }
+  }
+  done[id] = true;
+  const btn = document.querySelector(`[data-id="${id}"]`);
+  if (btn) {
+    btn.classList.add('done');
+    const check = btn.querySelector('.check-circle,.dark-check');
+    if (check) check.textContent = '✓';
+  }
+  closeModal();
+  save();
+  updateAll();
+}
+
+function closeModal() {
+  document.getElementById('uploadModal').style.display = 'none';
+  pendingId = null;
+}
+
+function updateBar(numId, fillId, val, total) {
+  const isDone = val >= total;
+  const num = document.getElementById(numId);
+  const fill = document.getElementById(fillId);
+  num.textContent = Math.min(val,total)+'/'+total;
+  num.className = 'progress-num'+(isDone?' done':'');
+  fill.style.width = (Math.min(val,total)/total*100)+'%';
+  fill.className = 'progress-fill'+(isDone?' done':'');
+}
+
+function updateAll() {
+  const cDone = centennial.filter(t=>done[t.id]).length;
+  const kDone = kariya.filter(t=>done[t.id]).length;
+  const wDone = wildcards.filter(w=>done[w.id]).length;
+  const mDone = master.filter(m=>done[m.id]).length;
+  const allComplete = cDone===centennial.length && kDone===kariya.length && wDone>=WILDCARD_REQUIRED;
+  const masterComplete = mDone===master.length;
+
+  updateBar('pC','fC',cDone,centennial.length);
+  updateBar('pK','fK',kDone,kariya.length);
+  updateBar('pS','fS',Math.min(wDone,WILDCARD_REQUIRED),WILDCARD_REQUIRED);
+
+  // Loc cards
+  const cardC = document.getElementById('cardC');
+  cardC.classList.toggle('full', cDone===centennial.length);
+  document.getElementById('ccC').textContent = cDone+'/'+centennial.length;
+  const cardK = document.getElementById('cardK');
+  cardK.classList.toggle('full', kDone===kariya.length);
+  document.getElementById('ccK').textContent = kDone+'/'+kariya.length;
+
+  // Snap badge
+  const snap = document.getElementById('snapBadge');
+  snap.textContent = wDone+'/'+WILDCARD_REQUIRED+' 完成';
+  snap.className = 'dark-badge'+(wDone>=WILDCARD_REQUIRED?' done':'');
+
+  // Wildcard disabled
+  document.querySelectorAll('#gridW .dark-btn').forEach(btn => {
+    const isDisabled = !done[btn.dataset.id] && wDone>=WILDCARD_REQUIRED;
+    btn.classList.toggle('disabled', isDisabled);
+  });
+
+  // Completion
+  document.getElementById('completionCard').style.display = allComplete?'block':'none';
+  const masterSec = document.getElementById('masterSection');
+  const masterBtn = document.getElementById('masterBtn');
+  if (allComplete && masterSec.style.display==='none') masterBtn.style.display='flex';
+  else if (!allComplete) masterBtn.style.display='none';
+
+  // Master
+  document.getElementById('masterBadge').textContent = mDone+'/'+master.length;
+  document.getElementById('masterCompleteBox').style.display = masterComplete?'block':'none';
+
+  if (allComplete && !petalsFired) { petalsFired=true; showPetals(); }
+  if (masterComplete && !trophyFired) { trophyFired=true; showTrophy(); }
+}
+
+function openMaster() {
+  document.getElementById('masterBtn').style.display='none';
+  const sec = document.getElementById('masterSection');
+  sec.style.display='block';
+  sec.style.animation='popIn 0.4s ease';
+}
+
+function showPetals() {
+  const overlay = document.getElementById('petalsOverlay');
+  overlay.innerHTML='';
+  overlay.style.display='block';
+  petalData.forEach(p=>{
+    const el=document.createElement('div');
+    el.className='petal';
+    el.style.cssText=`left:${p.left}%;font-size:${p.size}px;animation:petalFall ${p.duration}s ease-in ${p.delay}s 1 forwards`;
+    el.textContent=p.emoji;
+    overlay.appendChild(el);
+  });
+  setTimeout(()=>{overlay.style.display='none';overlay.innerHTML='';},6000);
+}
+
+function showTrophy() {
+  const overlay=document.getElementById('trophyOverlay');
+  overlay.style.display='block';
+  setTimeout(()=>overlay.style.display='none',2800);
+}
+
+// Build grids
+function buildGrid(id, tasks, dark, purple) {
+  const grid=document.getElementById(id);
+  tasks.forEach(t=>grid.appendChild(makeBtn(t,dark,purple)));
+}
+
+buildGrid('gridC',centennial,false,false);
+buildGrid('gridK',kariya,false,false);
+buildGrid('gridW',wildcards,true,false);
+buildGrid('gridM',master,true,true);
+updateAll();
+</script>
+</body>
+</html>
